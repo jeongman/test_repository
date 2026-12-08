@@ -85,7 +85,7 @@
     if (withLiked) items.push(['liked', '좋아요 ' + c.liked]);
     return '<div class="chips" role="group" aria-label="소스 필터">' + items.map(([k, l]) => '<button class="chip' + (cur === k ? ' on' : '') + '" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + (cur === k) + '">' + (k !== 'all' && k !== 'liked' ? ic(X.SRC[k].icon, 16) : '') + l + '</button>').join('') + '</div>';
   };
-  const empty = (msg, btn) => '<div class="empty">' + X.glyphs('비어 있음', 22) + '<p>' + msg + '</p>' + (btn || '') + '</div>';
+  const empty = (msg, btn) => '<div class="empty">' + (S.glyphs === false ? '' : X.glyphs('비어 있음', 22)) + '<p>' + msg + '</p>' + (btn || '') + '</div>';
   const secH = (title, act, v, label) => '<div class="sec-h"><h2>' + title + '</h2>' + (act ? '<button class="lnk" data-act="' + act + '" data-v="' + v + '">' + label + '</button>' : '') + '</div>';
   function srcCards() {
     const c = X.count(), cl = X.sources.cloud.filter(x => x.on), ns = X.sources.nas.filter(x => x.on === true);
@@ -104,12 +104,12 @@
     return '<header class="hero"><div class="m-brand">' + (S.logo || '') + themeIcon() + '</div>' + (S.hero ? S.hero() : '') +
       '<h1>' + X.greet() + '</h1>' + chips('homesrc', homeSrc) + '</header>' +
       (L.length ? '<section class="sec first"><div class="quick">' + L.slice(0, 6).map(t => quick(t, 'quick')).join('') + '</div></section>' +
-        '<section class="sec"><div class="sec-h"><h2>행성 믹스</h2><div class="shelf-nav"><button class="ib" data-act="shelf" data-v="-1" aria-label="이전">' + ic('left', 20) + '</button><button class="ib" data-act="shelf" data-v="1" aria-label="다음">' + ic('right', 20) + '</button></div></div>' +
+        '<section class="sec"><div class="sec-h"><h2>앨범</h2><div class="shelf-nav"><button class="ib" data-act="shelf" data-v="-1" aria-label="이전">' + ic('left', 20) + '</button><button class="ib" data-act="shelf" data-v="1" aria-label="다음">' + ic('right', 20) + '</button></div></div>' +
         '<div class="shelf" id="shelf">' + al.map(albumCard).join('') + '</div></section>' +
         '<section class="sec">' + secH('연결된 소스', 'go', 'sources', '관리') + '<div class="srcs">' + srcCards() + '</div></section>' +
         '<section class="sec">' + secH('최근 추가', 'libsrc', homeSrc, '모두 보기') + '<div class="list">' + L.slice(0, 5).map((t, i) => row(t, i, 'recent')).join('') + '</div></section>'
         : empty('이 소스에는 아직 곡이 없어요.', '<button class="btn pri" data-act="go" data-v="sources">소스 연결하기</button>')) +
-      '<p class="note">샘플 라이브러리의 곡은 기기에서 즉석으로 생성한 음악이에요. 소스 탭에서 폰 파일이나 스트림 주소를 추가하면 실제 음악이 재생돼요.</p>';
+      '<p class="note">샘플 곡은 기기에서 만든 소리예요. 실제 음악은 소스 탭에서 추가하세요.</p>';
   }
   function vSearch() {
     return '<header class="hero sm"><h1>검색</h1><label class="sbox">' + ic('search', 20) +
@@ -141,7 +141,7 @@
     const total = a.tracks.reduce((s, t) => s + (t.dur || 0), 0);
     const srcs = Array.from(new Set(a.tracks.map(t => t.src))).map(s => '<span class="pill">' + ic(X.SRC[s].icon, 14) + X.SRC[s].name + '</span>').join('');
     return '<header class="alb" style="--h:' + a.hue + '"><div class="alb-art">' + art(a.tracks[0], 'l') + '</div>' +
-      '<div class="alb-t"><small>행성 믹스</small><h1>' + esc(a.name) + '</h1><p><b>' + esc(a.artist) + '</b> · ' + a.tracks.length + '곡 · 약 ' + Math.max(1, Math.round(total / 60)) + '분</p><div class="pills">' + srcs + '</div></div></header>' +
+      '<div class="alb-t"><small>앨범</small><h1>' + esc(a.name) + '</h1><p><b>' + esc(a.artist) + '</b> · ' + a.tracks.length + '곡 · 약 ' + Math.max(1, Math.round(total / 60)) + '분</p><div class="pills">' + srcs + '</div></div></header>' +
       '<div class="alb-bar"><button class="pp big list" data-act="playlist" data-v="album" aria-label="앨범 재생">' + ic('play', 26) + ic('pause', 26) + '</button>' +
       '<button class="ib c-sh" data-act="shuffle" aria-label="셔플">' + ic('shuffle', 24) + '</button></div>' +
       '<div class="list">' + a.tracks.map((t, i) => row(t, i, 'album')).join('') + '</div>';
@@ -160,7 +160,7 @@
   }
   function vSources() {
     const c = X.count(), cl = X.sources.cloud.filter(x => x.on).length;
-    return '<header class="hero sm"><h1>소스</h1><p>폰, 클라우드, NAS에 흩어진 음악을 하나의 라이브러리로 모아요.</p></header>' +
+    return '<header class="hero sm"><h1>소스</h1></header>' +
       '<section class="sec src-sec"><div class="sec-h"><h2>' + ic('phone', 24) + '이 폰</h2><span class="stat ok" id="phoneCount">' + c.phone + '곡</span></div>' +
       '<div class="drop" id="drop"><div class="drop-t"><b>음악 파일이나 폴더를 불러오세요</b><span>MP3 · AAC · FLAC · WAV · OGG · OPUS. 파일을 이 창으로 끌어다 놓아도 돼요.</span></div>' +
       '<div class="drop-b"><button class="btn pri" data-act="pick">' + ic('plus', 18) + '파일 선택</button><button class="btn" data-act="pick" data-v="folder">' + ic('folder', 18) + '폴더 선택</button></div></div></section>' +
@@ -182,7 +182,7 @@
     $('#sideList').innerHTML =
       '<button class="srow-s" data-act="libsrc" data-v="liked"><span class="sic sic-liked">' + ic('heart', 22) + '</span><span><b>좋아요 표시한 곡</b><small>' + c.liked + '곡</small></span></button>' +
       sr('phone', c.phone + '곡 · 내장 메모리') + sr('cloud', c.cloud + '곡 · ' + X.sources.cloud.filter(x => x.on).length + '개 계정') + sr('nas', c.nas + '곡 · ' + X.sources.nas.filter(x => x.on === true).length + '대 서버') +
-      X.albums().map(a => '<button class="srow-s" data-act="album" data-v="' + esc(a.name) + '">' + art(a.tracks[0], 'xs') + '<span><b>' + esc(a.name) + '</b><small>행성 믹스 · ' + esc(a.artist) + '</small></span></button>').join('');
+      X.albums().map(a => '<button class="srow-s" data-act="album" data-v="' + esc(a.name) + '">' + art(a.tracks[0], 'xs') + '<span><b>' + esc(a.name) + '</b><small>앨범 · ' + esc(a.artist) + '</small></span></button>').join('');
   }
 
   function render() {
@@ -228,7 +228,7 @@
     $('#bArt').innerHTML = art(t, 'xs');
     $('#bTitle').textContent = t.title; $('#bArtist').textContent = t.artist;
     $('#npTitle').textContent = t.title; $('#npArtist').textContent = t.artist;
-    $('#npGl').innerHTML = X.glyphs(t.title, 18);
+    $('#npGl').innerHTML = S.glyphs === false ? '' : X.glyphs(t.title, 18);
     $('#npFrom').textContent = from;
     $('#npSrc').innerHTML = ic(X.SRC[t.src].icon, 18) + '<span><b>' + X.SRC[t.src].name + '</b> · ' + esc(t.where) + '</span><em>' + esc(t.fmt) + '</em>';
     $('#stageO').innerHTML = S.stage ? S.stage(t) : art(t, 'l');

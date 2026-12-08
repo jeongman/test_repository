@@ -35,11 +35,11 @@ a.c:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .bio .go{background:#3dffc8;color:#00261e;box-shadow:0 0 24px rgba(61,255,200,.5)}
 .cell{width:62%;aspect-ratio:1;border-radius:42% 58% 63% 37%/41% 44% 56% 59%;background:radial-gradient(circle at 35% 30%,#fff 0 6%,#9ffff0 14%,transparent 40%),radial-gradient(circle at 72% 75%,#ff4fa3,transparent 50%),radial-gradient(circle,#1a8f8a,#04161b);box-shadow:0 0 0 10px rgba(61,255,200,.08),0 0 0 22px rgba(143,123,255,.07),0 0 70px rgba(61,255,200,.5);animation:m 9s ease-in-out infinite}
 @keyframes m{50%{border-radius:58% 42% 38% 62%/57% 35% 65% 43%}}
-.pri{background:radial-gradient(50% 40% at 20% 10%,#ffd9f0,transparent 70%),radial-gradient(50% 45% at 90% 20%,#d4f6ff,transparent 70%),radial-gradient(50% 40% at 70% 100%,#fff4c9,transparent 70%),#eceef5;color:#10101c}
-a.pri{color:#10101c}
+.pri{background:#eceef3;color:#11121a}
+a.pri{color:#11121a}
 .pri h2{font-family:Michroma,sans-serif;font-weight:400;font-size:21px}
-.pri .go{background:#10101c;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #c3a6ff}
-.card{width:56%;aspect-ratio:1;border-radius:18px;background:repeating-linear-gradient(118deg,transparent 0 5px,rgba(255,255,255,.45) 5px 6px),conic-gradient(from 40deg at 28% 72%,#ff9ed8,#9ee7ff,#fff3a1,#c3a6ff,#9effd0,#ff9ed8);box-shadow:inset 0 0 0 1px #fff,0 30px 50px -24px rgba(91,60,255,.6);transform:perspective(600px) rotateY(-18deg) rotateX(8deg)}
+.pri .go{background:#11121a;color:#fff}
+.card{width:56%;aspect-ratio:1;border-radius:18px;background:repeating-linear-gradient(118deg,transparent 0 5px,rgba(255,255,255,.45) 5px 6px),conic-gradient(from 40deg at 28% 72%,#ff9ed8,#9ee7ff,#fff3a1,#c3a6ff,#9effd0,#ff9ed8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 30px 40px -26px rgba(17,18,26,.5);transform:perspective(600px) rotateY(-18deg) rotateX(8deg)}
 .ecl{background:radial-gradient(60% 45% at 50% 40%,#2a0c03,#030304 70%);box-shadow:inset 0 0 0 1px rgba(255,120,60,.25)}
 .ecl h2{font-family:Tektur,sans-serif;font-weight:800;color:#ff7a3d;letter-spacing:.06em}
 .ecl .go{background:#ff5a1f;color:#1a0600;border-radius:4px;box-shadow:0 0 24px rgba(255,90,31,.55)}
@@ -55,7 +55,7 @@ a.pri{color:#10101c}
   <p class="lead">폰, 클라우드, NAS에 있는 음악을 한곳에서 재생하는 스포티파이식 플레이어예요. 구조와 기능은 같고, 외계 문명 세 곳이 각자 만든 것처럼 모습만 다릅니다.</p>
   <div class="grid">
     <a class="c bio" href="ui1-biolume.html"><div class="pic"><div class="cell"></div></div><h2>Biolume</h2><p>심해의 생체발광 생명체. 앨범은 빛나는 세포이고, 소리에 맞춰 세포막이 꿈틀거려요.</p><span class="go">열어 보기 →</span></a>
-    <a class="c pri" href="ui2-prism.html"><div class="pic"><div class="card"></div></div><h2>PRISM ARK</h2><p>모선의 홀로그램. 앨범은 무지개 포일 카드이고, 투사기 위로 떠서 돌아요. 낮의 진주빛, 밤의 흑진주빛 테마를 골라 쓸 수 있어요.</p><span class="go">열어 보기 →</span></a>
+    <a class="c pri" href="ui2-prism.html"><div class="pic"><div class="card"></div></div><h2>PRISM ARK</h2><p>앨범 아트만 무지개 포일 카드로 만들고 나머지는 단색으로 정리했어요. 지금 재생 화면에서는 카드가 원반 위에 떠서 흔들려요. 라이트와 다크 테마가 있어요.</p><span class="go">열어 보기 →</span></a>
     <a class="c ecl" href="ui3-eclipse.html"><div class="pic"><div class="sun"></div></div><h2>ECLIPSE</h2><p>심우주 관측소의 개기일식. 검은 달 뒤로 소리가 코로나처럼 뿜어져 나와요.</p><span class="go">열어 보기 →</span></a>
   </div>
   <p class="foot">세 시안 모두 engine.js(재생 · 라이브러리 · 소스)와 shell.js / shell.css(화면 구조)를 함께 쓰고, 각 HTML 파일은 색 · 글꼴 · 앨범 아트 · 지금 재생 연출만 정의해요.</p>

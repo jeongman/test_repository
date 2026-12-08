@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prism Ark 플레이어</title>
-<meta name="claude:search" content="스포티파이식 구조의 음악 플레이어 UI 시안으로, 외계 모선 내부처럼 홀로그램 포일과 크롬으로 빛나는 테마입니다. 낮에는 진주빛, 밤에는 흑진주빛인 라이트와 다크 테마를 고를 수 있습니다. 폰의 음악 파일, NAS·클라우드 스트림 주소를 재생하고, 지금 재생 화면에서는 투사기 위로 앨범 홀로그램이 떠서 회전하며 무지개 스펙트럼 막대가 솟아오릅니다.">
-<meta name="theme-color" content="#eceef5">
+<meta name="claude:search" content="스포티파이식 구조의 음악 플레이어 UI 시안입니다. 화면은 단색 면과 얇은 선으로 정리했고, 앨범 아트만 무지개 홀로그램 포일 카드로 표현했습니다. 라이트와 다크 테마를 고를 수 있고, 폰의 음악 파일과 NAS·클라우드 스트림 주소를 재생합니다. 지금 재생 화면에서는 앨범 카드가 원반 위에 떠서 천천히 흔들리고, 원반 둘레로 소리에 맞춰 스펙트럼 막대가 솟습니다.">
+<meta name="theme-color" content="#ffffff">
 <script>
 {
   const r = document.documentElement, v = r.dataset.theme;
@@ -16,112 +16,87 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbit&family=Sora:wght@400;500;600;700&family=Gothic+A1:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Sora:wght@400;600;700&family=Gothic+A1:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="shell.css">
 <style>
-/* VOICE  화려하지만 깨끗하게: 외계 모선의 함교, 낮과 밤
-   IDEA   홀로그램 포일 스티커와 크롬 장비. 앨범은 빛을 받아 무지개로 갈라지는 홀로 카드
-   PICTURE 지금 재생: 투사기 원반 위에 떠서 천천히 회전하는 홀로 카드, 원반 둘레로 솟는 무지개 스펙트럼 막대와 궤도 고리
-   COLOUR 낮: 진주 #eceef5 바탕, 잉크 #10101c 글자 / 밤: 흑진주 #09090f 바탕, 진주 #f2f1f9 글자. 두 모드 모두 홀로 포일(핑크·시안·레몬·라일락·민트)이 장식, 자홍이 강조
-   TYPE   Michroma + Orbit 제목, Sora + Gothic A1 본문
-   LAYOUT 데스크톱: 유리 사이드바 | 메인 | 홀로 투사 패널, 아래 홀로 테두리 재생 바. 폰: 메인, 미니 플레이어, 탭, 전체 화면 시트 */
+/* VOICE  담백하게: 장식은 앨범 아트 한 곳에만
+   IDEA   무지개 홀로그램 포일 스티커. 화면의 나머지는 단색 면과 얇은 선
+   PICTURE 지금 재생: 원반 위에 떠서 천천히 흔들리는 포일 카드, 원반 둘레로 소리에 맞춰 솟는 스펙트럼 막대
+   COLOUR 라이트: #eceef3 바탕, 흰 패널, #11121a 글자 / 다크: #08080d 바탕, #121219 패널, #f1f1f6 글자.
+          강조색은 자홍 하나(라이트 #c8176f, 다크 #ff7ab8)로, 재생 중인 곡과 좋아요에만 써요
+   TYPE   로고만 Michroma, 나머지는 Sora + Gothic A1
+   LAYOUT 데스크톱: 사이드바 | 메인 | 지금 재생, 아래 재생 바. 폰: 메인, 미니 플레이어, 탭, 전체 화면 시트 */
 :root{color-scheme:light;
-  --bg:#eceef5;--ink:#10101c;--dim:#575b70;--panel:rgba(255,255,255,.74);--line:rgba(16,16,40,.08);--line2:rgba(16,16,40,.18);--hover:rgba(16,16,40,.05);--tile:rgba(16,16,40,.045);--field:#fff;--surface:#fff;
-  --acc:#10101c;--acc-ink:#fff;--like:#e0237f;--ok:#0a8f72;--warn:#b86e00;--c-phone:#0897ab;--c-cloud:#6b4cff;--c-nas:#e0237f;--trk:rgba(16,16,40,.12);--trk-fill:#10101c;
-  --sheet:radial-gradient(90% 55% at 50% 30%,rgba(255,255,255,.92) 0,rgba(255,255,255,.62) 70%),linear-gradient(160deg,#ffc9ea,#c9f1ff 30%,#fff6c4 55%,#dccbff 78%,#c4ffe4);
-  --toast-bg:#10101c;--toast-ink:#fff;
-  --violet:#5b3cff;--magenta:#c21a75;--title-grad:linear-gradient(90deg,#c21a75,#5b3cff 55%,#0a8aa0);
-  --glass:rgba(255,255,255,.8);--np-glow:#fff;--ring-gap:rgba(255,255,255,.92);--rows:rgba(255,255,255,.6);--tabs:rgba(236,238,245,.92);
-  --qt:rgba(255,255,255,.78);--qt-h:#fff;--qt-edge:rgba(255,255,255,.9);--alb-s:90%;--alb-l:86%;
-  --pane-sh:inset 0 1px 0 #fff,0 1px 2px rgba(16,16,40,.04),0 20px 50px -30px rgba(80,60,160,.25);
-  --holo-sh:inset 0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.5),0 30px 50px -24px rgba(91,60,255,.6);
-  --pp-sh:inset 0 0 0 6px rgba(255,255,255,.8),0 12px 30px -10px rgba(91,60,255,.6);
-  --card-sh:0 22px 40px -22px rgba(91,60,255,.55);
-  --blob1:#ffd9f0;--blob2:#d4f6ff;--blob3:#fff4c9;--blob4:#e2d8ff;
-  --holo:linear-gradient(110deg,#ff9ed8,#9ee7ff 22%,#fff3a1 42%,#c3a6ff 62%,#9effd0 82%,#ff9ed8);--holo-c:conic-gradient(from 0deg,#ff9ed8,#9ee7ff,#fff3a1,#c3a6ff,#9effd0,#ff9ed8);
-  --r:24px;--r-s:14px;--f-d:Michroma,Orbit,system-ui,sans-serif;--f-t:Sora,"Gothic A1",system-ui,sans-serif}
+  --bg:#eceef3;--ink:#11121a;--dim:#5a5e70;--panel:#fff;--line:rgba(17,18,26,.08);--line2:rgba(17,18,26,.16);--hover:#e8e9ef;--tile:#f2f3f7;--field:#fff;
+  --acc:#11121a;--acc-ink:#fff;--accent:#c8176f;--on-accent:#fff;--like:var(--accent);--ok:#0a8f72;--warn:#b86e00;
+  --c-phone:#0a8aa0;--c-cloud:#2a66d0;--c-nas:#b86a00;--trk:rgba(17,18,26,.14);--trk-fill:#11121a;
+  --sheet:var(--panel);--toast-bg:#11121a;--toast-ink:#fff;
+  --tile-s:60%;--tile-l:84%;--alb-s:55%;--alb-l:86%;
+  --art-sh:0 1px 2px rgba(17,18,26,.14),0 10px 22px -14px rgba(17,18,26,.45);
+  --float-sh:0 24px 32px -18px rgba(17,18,26,.45);
+  --r:12px;--r-s:8px;--f-d:Sora,"Gothic A1",system-ui,sans-serif;--f-t:Sora,"Gothic A1",system-ui,sans-serif}
 :root[data-mode=dark]{color-scheme:dark;
-  --bg:#09090f;--ink:#f2f1f9;--dim:#a4a3ba;--panel:rgba(20,20,33,.76);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.18);--hover:rgba(255,255,255,.065);--tile:rgba(255,255,255,.05);--field:#14141f;--surface:rgba(255,255,255,.045);
-  --acc:#f4f2fb;--acc-ink:#10101c;--like:#ff5fae;--ok:#4fe0b0;--warn:#ffc35a;--c-phone:#5fd9ea;--c-cloud:#a693ff;--c-nas:#ff6fb5;--trk:rgba(255,255,255,.16);--trk-fill:#f4f2fb;
-  --sheet:radial-gradient(90% 55% at 50% 30%,rgba(31,28,56,.9) 0,rgba(9,9,15,.95) 70%),linear-gradient(160deg,#ff9ed8,#9ee7ff 30%,#fff3a1 55%,#c3a6ff 78%,#9effd0);
-  --toast-bg:#f4f2fb;--toast-ink:#10101c;
-  --violet:#b3a6ff;--magenta:#ff8fd0;--title-grad:linear-gradient(90deg,#ff8fd0,#b3a6ff 55%,#7fe3ff);
-  --glass:rgba(17,17,29,.86);--np-glow:#211d3b;--ring-gap:#0d0d17;--rows:rgba(255,255,255,.025);--tabs:rgba(9,9,15,.92);
-  --qt:rgba(255,255,255,.055);--qt-h:rgba(255,255,255,.1);--qt-edge:rgba(255,255,255,.06);--alb-s:55%;--alb-l:24%;
-  --pane-sh:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px -30px rgba(0,0,0,.75);
-  --holo-sh:inset 0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.1),0 0 70px -10px rgba(158,231,255,.55);
-  --pp-sh:inset 0 0 0 6px rgba(255,255,255,.28),0 0 38px -4px rgba(195,166,255,.6);
-  --card-sh:0 22px 44px -20px rgba(158,120,255,.5);
-  --blob1:#3a0f36;--blob2:#063049;--blob3:#06302a;--blob4:#1c1446}
-body{background:radial-gradient(50% 40% at 12% 8%,var(--blob1) 0,transparent 70%),radial-gradient(45% 45% at 92% 12%,var(--blob2) 0,transparent 70%),radial-gradient(50% 45% at 80% 96%,var(--blob3) 0,transparent 70%),radial-gradient(40% 40% at 8% 92%,var(--blob4) 0,transparent 70%),var(--bg)}
-h1,h2,h3{font-weight:400;font-synthesis:none;letter-spacing:0}
-.hero h1{font-size:clamp(28px,3.4vw,42px)}
-.alb h1{font-size:clamp(26px,4.2vw,54px);overflow-wrap:anywhere}
-.pane{box-shadow:var(--pane-sh)}
-.bar,.app>.np{border:1.5px solid transparent;background:linear-gradient(var(--glass),var(--glass)) padding-box,var(--holo) border-box}
-.app>.np{background:radial-gradient(80% 40% at 50% 30%,var(--np-glow) 0,var(--glass) 70%) padding-box,var(--holo) border-box}
-@media (max-width:1099px){.app>.np{background:var(--sheet)}}
-.trk.on .tt b,.qt.on b{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.eq i{background:var(--like)}
-.np-gl{color:var(--violet)}
-.np-src em{color:var(--magenta)}
-.chip{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line2)}
-.chip.on{box-shadow:none}
+  --bg:#08080d;--ink:#f1f1f6;--dim:#a2a3b5;--panel:#121219;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.16);--hover:#1f1f29;--tile:#1a1a23;--field:#16161e;
+  --acc:#f1f1f6;--acc-ink:#11121a;--accent:#ff7ab8;--on-accent:#11121a;--ok:#4fe0b0;--warn:#ffc35a;
+  --c-phone:#5fd3e6;--c-cloud:#82b1ff;--c-nas:#ffb44f;--trk:rgba(255,255,255,.16);--trk-fill:#f1f1f6;
+  --toast-bg:#f1f1f6;--toast-ink:#11121a;
+  --tile-s:32%;--tile-l:24%;--alb-s:35%;--alb-l:22%;
+  --art-sh:0 1px 2px rgba(0,0,0,.5),0 10px 24px -12px rgba(0,0,0,.8);
+  --float-sh:0 26px 34px -18px rgba(0,0,0,.85)}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;font-synthesis:none}
+.alb h1{overflow-wrap:anywhere}
+
+/* 재생 중 표시와 좋아요에만 강조색 */
+.trk.on .tt b,.qt.on b{color:var(--accent)}
+.eq i{background:var(--accent)}
+.ib.on{color:var(--accent)}
+.np-src em{color:var(--accent)}
+.sic-liked{background:var(--accent);color:var(--on-accent)}
 
 /* 로고 */
 .logo{display:flex;align-items:center;gap:12px;color:var(--ink)}
-.logo b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:16px;letter-spacing:.08em;white-space:nowrap}
-.logo .glyphs{color:var(--violet);opacity:.8;margin-top:4px}
+.logo b{font-family:Michroma,sans-serif;font-weight:400;font-size:15px;letter-spacing:.08em;white-space:nowrap}
 
-/* 앨범 아트: 홀로그램 포일 스티커 (낮과 밤 모두 같은 포일) */
-.art{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;isolation:isolate;color:#14142b;
+/* 앨범 아트: 홀로그램 포일 스티커 */
+.art{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;isolation:isolate;color:#14142b;
   background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 5px,rgba(255,255,255,.42) 5px 6px),conic-gradient(from calc(var(--h) * 1deg) at 28% 72%,#ff9ed8,#9ee7ff,#fff3a1,#c3a6ff,#9effd0,#ff9ed8);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 1px 2px rgba(16,16,40,.12)}
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
 .art svg{position:absolute;inset:0;width:100%;height:100%}
 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 62%);background-size:260% 100%;background-position:var(--mx,85%) 0;mix-blend-mode:soft-light;transition:background-position .25s}
-.art-xs{border-radius:10px}
+.art-xs{border-radius:6px}
 .qt>.art{border-radius:0}
-.card-art,.alb-art{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
-.card-art>.art,.alb-art>.art{box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),var(--card-sh)}
+.card-art>.art,.alb-art>.art{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),var(--art-sh)}
 .card:hover .card-art{--mx:15%}
 
-/* 지금 재생: 홀로 투사 */
-.holo{width:48%;perspective:800px;transform:translateY(-14%)}
-.holo-card{position:relative;transform-style:preserve-3d;animation:spin 11s ease-in-out infinite paused}
+/* 지금 재생: 원반 위에 뜬 카드 */
+.holo{width:48%;perspective:800px;transform:translateY(-12%)}
+.holo-card{transform-style:preserve-3d;animation:swing 12s ease-in-out infinite paused}
 .is-playing .holo-card{animation-play-state:running}
-.holo-card .art{box-shadow:var(--holo-sh)}
-.holo-card::after{content:"";position:absolute;inset:0;border-radius:16px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.32) 0 1px,transparent 1px 4px);pointer-events:none}
-@keyframes spin{0%,100%{transform:rotateY(-24deg) rotateX(9deg)}50%{transform:rotateY(24deg) rotateX(4deg)}}
+.holo-card .art{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),var(--float-sh)}
+@keyframes swing{0%,100%{transform:rotateY(-20deg) rotateX(8deg)}50%{transform:rotateY(20deg) rotateX(4deg)}}
 
-/* 버튼 */
-.np-ctrl .pp{background:var(--holo-c);color:#10101c;box-shadow:var(--pp-sh)}
-.pp.big,.fab,.qp,.btn.pri{box-shadow:0 0 0 3px var(--ring-gap),0 0 0 5px rgba(195,166,255,.65),0 10px 24px -10px rgba(16,16,40,.5)}
-.tabs{background:var(--tabs);border-top:1px solid var(--line)}
-@media (max-width:759px){.bar{margin-top:6px}}
+/* 버튼, 탭 */
+.fab{box-shadow:0 8px 16px -6px rgba(0,0,0,.4)}
+.tabs{background:var(--bg);border-top:1px solid var(--line)}
 
 /* 소스 카드, 사이드 아이콘, 둘러보기 */
-.qt{background:var(--qt);box-shadow:inset 0 0 0 1px var(--qt-edge)}
-.qt:hover{background:var(--qt-h)}
-.srcc{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
-.srcc::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--holo)}
-.srcc-i{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--src);background:color-mix(in srgb,var(--src) 14%,transparent)}
+.srcc-i{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;color:var(--src);background:color-mix(in srgb,var(--src) 14%,transparent)}
 .srcc-phone{--src:var(--c-phone)}
 .srcc-cloud{--src:var(--c-cloud)}
 .srcc-nas{--src:var(--c-nas)}
-.sic{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.srcc .stat{background:var(--panel)}
 .sic-phone{color:var(--c-phone)}
 .sic-cloud{color:var(--c-cloud)}
 .sic-nas{color:var(--c-nas)}
-.sic-liked{background:var(--holo-c);color:#10101c;box-shadow:none}
-.tile{color:#10101c;background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.35) 6px 7px),conic-gradient(from calc(var(--h) * 1deg) at 0% 100%,#ff9ed8,#9ee7ff,#fff3a1,#c3a6ff,#9effd0,#ff9ed8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
-.tile b{font-size:15px}
-.tile-i{color:#10101c;opacity:.75}
+.tile{background:hsl(var(--h) var(--tile-s) var(--tile-l))}
+.tile-i{opacity:.5}
 .alb{background:linear-gradient(hsl(var(--h) var(--alb-s) var(--alb-l)),transparent)}
-.alb-t small{color:var(--violet)}
-.form{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
-.clogo{background:var(--holo-c);color:#10101c}
-.rows{background:var(--rows)}
-.theme-row em{background:var(--holo);color:#10101c}
+
+/* 폰: 흰 바탕, 미니 플레이어는 회색 면 */
+@media (max-width:759px){
+  :root:not([data-mode=dark]){--bg:#fff}
+  .bar{margin-top:6px;background:var(--tile);border-color:transparent}
+}
 </style>
 </head>
 <body>
@@ -129,14 +104,11 @@ h1,h2,h3{font-weight:400;font-synthesis:none;letter-spacing:0}
 <script>
 {
   const X = window.XENO;
-  let logoN = 0, shards = [], glints = [], tilted = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let logoN = 0, sheen = null;
   let dark = document.documentElement.dataset.mode === 'dark';
-  const PAL = {
-    light: { beam: 0.4, beamMid: 'rgba(195,166,255,.16)', disc: ['rgba(255,255,255,.95)', 'rgba(195,166,255,.35)'], barL: 52, barLd: 14, barA: 0.3, dash: ['rgba(16,16,28,.55)', 'rgba(91,60,255,.5)', 'rgba(224,35,127,.45)'], ring: ['#ff4fb0', '#2ec9e6', '#f5c400', '#8a63ff', '#16c98a'], spark: 60, add: false },
-    dark: { beam: 0.24, beamMid: 'rgba(195,166,255,.12)', disc: ['rgba(255,255,255,.75)', 'rgba(195,166,255,.28)'], barL: 64, barLd: 8, barA: 0.22, dash: ['rgba(255,255,255,.42)', 'rgba(179,166,255,.6)', 'rgba(255,111,181,.55)'], ring: ['#ff8fd0', '#7fe3ff', '#ffe066', '#b3a6ff', '#6ff0c0'], spark: 72, add: true }
-  };
-  const mark = id => '<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ed8"/><stop offset=".3" stop-color="#9ee7ff"/><stop offset=".55" stop-color="#fff3a1"/><stop offset=".8" stop-color="#c3a6ff"/><stop offset="1" stop-color="#9effd0"/></linearGradient></defs>' +
-    '<path d="M20 3 37 34H3z" fill="url(#' + id + ')" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 3v31M20 18 37 34M20 18 3 34" stroke="#10101c" stroke-width="1.1" opacity=".55"/><circle cx="20" cy="18" r="2.4" fill="#10101c"/></svg>';
+  const mark = id => '<svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ed8"/><stop offset=".3" stop-color="#9ee7ff"/><stop offset=".55" stop-color="#fff3a1"/><stop offset=".8" stop-color="#c3a6ff"/><stop offset="1" stop-color="#9effd0"/></linearGradient></defs>' +
+    '<path d="M20 3 37 34H3z" fill="url(#' + id + ')" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 3v31M20 18 37 34M20 18 3 34" stroke="#11121a" stroke-width="1.1" opacity=".5"/></svg>';
   function emblem(t, k) {
     const r = X.rng(t.seed), n = 3 + Math.floor(r() * 5), rot = r() * Math.PI, rings = k === 'xs' ? 2 : 4;
     let d = '';
@@ -145,106 +117,51 @@ h1,h2,h3{font-weight:400;font-synthesis:none;letter-spacing:0}
       for (let i = 0; i <= n; i++) { const a = rot + i / n * Math.PI * 2 + j * 0.12; d += (i ? 'L' : 'M') + (50 + Math.cos(a) * R).toFixed(1) + ',' + (50 + Math.sin(a) * R).toFixed(1); }
     }
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (k === 'xs' ? 3.2 : 1.3) + '" stroke-linejoin="round" opacity=".8"/>' +
-      '<circle cx="50" cy="50" r="' + (k === 'xs' ? 7 : 4.5) + '" fill="currentColor"/>' +
-      (k === 'xs' ? '' : '<circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.5 3" opacity=".7"/>') + '</svg>';
+      '<circle cx="50" cy="50" r="' + (k === 'xs' ? 7 : 4.5) + '" fill="currentColor"/></svg>';
   }
   window.SKIN = {
     themes: true,
-    themeColor: { light: '#eceef5', dark: '#09090f' },
+    glyphs: false,
+    themeColor: { light: '#ffffff', dark: '#08080d' },
     onMode(m) { dark = m === 'dark'; },
-    get logo() { return '<div class="logo">' + mark('prL' + (++logoN)) + '<span><b>PRISM ARK</b>' + X.glyphs('PRISMARK', 10) + '</span></div>'; },
+    get logo() { return '<div class="logo">' + mark('prL' + (++logoN)) + '<b>PRISM ARK</b></div>'; },
     art(t, k) { return '<div class="art art-' + k + '" style="--h:' + t.hue + '">' + emblem(t, k) + '</div>'; },
     stage(t) { return '<div class="holo"><div class="holo-card">' + this.art(t, 'l') + '</div></div>'; },
+    /* 원반과 스펙트럼 막대. 저음이 앞 가운데, 고음이 뒤쪽에 오도록 둘레에 좌우 대칭으로 놓아요 */
     draw(g, W, H, t, track, e) {
-      const c = dark ? PAL.dark : PAL.light;
       const b = X.P.bands(64), cx = W / 2, M = Math.min(W, H);
-      const ey = H * 0.82, rx = M * 0.4, ry = M * 0.095, top = H * 0.1;
-      if (c.add) g.globalCompositeOperation = 'lighter';
-      const beam = g.createLinearGradient(0, ey, 0, top);
-      beam.addColorStop(0, 'rgba(158,231,255,' + (c.beam + e.bass * 0.3).toFixed(3) + ')');
-      beam.addColorStop(0.6, c.beamMid);
-      beam.addColorStop(1, 'rgba(255,158,216,0)');
-      g.fillStyle = beam; g.beginPath(); g.moveTo(cx - rx * 0.92, ey); g.lineTo(cx - M * 0.34, top); g.lineTo(cx + M * 0.34, top); g.lineTo(cx + rx * 0.92, ey); g.closePath(); g.fill();
-      g.save(); g.translate(cx, ey); g.scale(1, ry / rx);
-      const disc = g.createRadialGradient(0, 0, 2, 0, 0, rx);
-      disc.addColorStop(0, c.disc[0]); disc.addColorStop(0.55, c.disc[1]); disc.addColorStop(1, 'rgba(158,231,255,0)');
-      g.fillStyle = disc; g.beginPath(); g.arc(0, 0, rx, 0, 6.3); g.fill(); g.restore();
-      const N = 84, bars = [];
+      const ey = H * 0.8, rx = M * 0.4, ry = M * 0.09;
+      g.beginPath(); g.ellipse(cx, ey, rx, ry, 0, 0, Math.PI * 2);
+      g.fillStyle = dark ? 'rgba(255,255,255,.05)' : 'rgba(17,18,26,.05)'; g.fill();
+      g.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(17,18,26,.14)'; g.lineWidth = 1; g.stroke();
+      const N = 72, bars = [];
       for (let i = 0; i < N; i++) {
-        const a = i / N * Math.PI * 2 + t * 0.25, k = i < N / 2 ? i : N - 1 - i;
+        const a = i / N * Math.PI * 2 + Math.PI / 2, k = i < N / 2 ? i : N - 1 - i;
         bars.push({ a, v: b[Math.floor(k / (N / 2) * 46)], i });
       }
       bars.sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
       g.lineCap = 'round';
       for (const s of bars) {
-        const depth = (Math.sin(s.a) + 1) / 2, x = cx + Math.cos(s.a) * rx, y = ey + Math.sin(s.a) * ry, h = 4 + s.v * M * 0.36 * (0.55 + depth * 0.45);
-        const hue = (s.i / N * 360 + t * 40) % 360;
-        g.strokeStyle = 'hsla(' + hue + ',92%,' + (c.barL + (1 - depth) * c.barLd) + '%,' + (c.barA + depth * 0.65).toFixed(3) + ')';
-        g.lineWidth = 1.4 + depth * 2.2;
+        const depth = (Math.sin(s.a) + 1) / 2, x = cx + Math.cos(s.a) * rx, y = ey + Math.sin(s.a) * ry;
+        const h = 3 + s.v * M * 0.34 * (0.55 + depth * 0.45), hue = (s.i / N * 360 + 300) % 360, a = (0.35 + depth * 0.6).toFixed(2);
+        g.strokeStyle = dark ? 'hsla(' + hue + ',85%,' + (68 + (1 - depth) * 8) + '%,' + a + ')' : 'hsla(' + hue + ',72%,' + (50 + (1 - depth) * 10) + '%,' + a + ')';
+        g.lineWidth = 1.4 + depth * 2;
         g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke();
       }
-      for (let k = 0; k < 3; k++) {
-        g.save(); g.setLineDash([3 + k * 7, 9]); g.lineDashOffset = -t * 24 * (k % 2 ? -1 : 1);
-        g.strokeStyle = c.dash[k]; g.lineWidth = 1.2;
-        g.beginPath(); g.ellipse(cx, ey, rx * (1.08 - k * 0.2), ry * (1.08 - k * 0.2), 0, 0, 6.3); g.stroke(); g.restore();
-      }
-      const ringG = g.createLinearGradient(cx - M * 0.45, 0, cx + M * 0.45, 0);
-      c.ring.forEach((col, i) => ringG.addColorStop(i / 4, col));
-      for (let k = 0; k < 2; k++) {
-        g.strokeStyle = ringG; g.lineWidth = 1.6 - k * 0.5; g.globalAlpha = 0.75 - k * 0.25;
-        g.beginPath(); g.ellipse(cx, H * 0.4, M * (0.44 + k * 0.04), M * (0.09 + k * 0.03), Math.sin(t * 0.4 + k) * 0.18 + (k ? -0.12 : 0.1), 0, 6.3); g.stroke();
-      }
-      g.globalAlpha = 1;
-      for (let i = 0; i < 7; i++) {
-        const a = i * 2.1 + t * 0.3, x = cx + Math.cos(a) * M * (0.3 + (i % 3) * 0.05), y = H * 0.4 + Math.sin(a * 1.3) * M * 0.22;
-        const s = (2.5 + (i % 3) * 1.5) * (0.6 + 0.4 * Math.sin(t * 3 + i)) * (1 + e.all * 1.5);
-        g.fillStyle = 'hsl(' + (i * 51 + t * 30) % 360 + ',90%,' + c.spark + '%)';
-        g.beginPath(); g.moveTo(x, y - s * 2); g.quadraticCurveTo(x, y, x + s * 2, y); g.quadraticCurveTo(x, y, x, y + s * 2); g.quadraticCurveTo(x, y, x - s * 2, y); g.quadraticCurveTo(x, y, x, y - s * 2); g.fill();
-      }
-      g.globalCompositeOperation = 'source-over';
     },
     frame(t, e) {
       const h = document.querySelector('#stageO .holo');
-      if (h) h.style.transform = 'translateY(calc(-14% - ' + (e.bass * 8).toFixed(1) + 'px))';
-    },
-    bg: {
-      init(g, W, H) {
-        const small = W < 760, n = small ? 7 : 16;
-        shards = Array.from({ length: n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, s: (small ? 14 : 18) + Math.random() * (small ? 42 : 70), r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.3, vy: 4 + Math.random() * 10, h: i * 47 }));
-        glints = Array.from({ length: W < 760 ? 18 : 36 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.1, p: Math.random() * 6.3, h: i * 67 % 360 }));
-      },
-      draw(g, W, H, t, e) {
-        g.clearRect(0, 0, W, H);
-        const fa = dark ? [70, 0.08, 75, 0.04] : [82, 0.4, 86, 0.28];
-        for (const p of shards) {
-          const y = ((p.y - t * p.vy) % (H + 160) + H + 160) % (H + 160) - 80, r = p.r + t * p.vr, s = p.s * (1 + e.bass * 0.08);
-          g.save(); g.translate(p.x, y); g.rotate(r);
-          const lg = g.createLinearGradient(-s, -s, s, s);
-          lg.addColorStop(0, 'hsla(' + p.h % 360 + ',100%,' + fa[0] + '%,' + fa[1] + ')');
-          lg.addColorStop(0.5, 'hsla(' + (p.h + 90) % 360 + ',100%,' + fa[2] + '%,' + fa[3] + ')');
-          lg.addColorStop(1, 'hsla(' + (p.h + 180) % 360 + ',100%,' + fa[0] + '%,' + fa[1] + ')');
-          g.fillStyle = lg; g.strokeStyle = dark ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.85)'; g.lineWidth = 1;
-          g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.86, s * 0.5); g.lineTo(-s * 0.86, s * 0.5); g.closePath(); g.fill(); g.stroke();
-          g.restore();
-        }
-        if (!dark) return;
-        for (const s of glints) {
-          const a = 0.15 + 0.55 * Math.max(0, Math.sin(t * 0.9 + s.p)) + e.all * 0.25;
-          g.fillStyle = 'hsla(' + s.h + ',100%,85%,' + Math.min(1, a).toFixed(2) + ')';
-          g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.3); g.fill();
-        }
-      }
+      if (h) h.style.transform = still.matches ? '' : 'translateY(calc(-12% - ' + (e.bass * 6).toFixed(1) + 'px))';
     }
   };
+  /* 마우스를 올리면 포일의 반사광이 따라 움직여요 */
   document.addEventListener('pointermove', e => {
     const c = e.pointerType === 'mouse' && e.target.closest ? e.target.closest('.card-art,.alb-art') : null;
-    if (tilted && tilted !== c) { tilted.style.removeProperty('--rx'); tilted.style.removeProperty('--ry'); tilted.style.removeProperty('--mx'); tilted = null; }
+    if (sheen && sheen !== c) { sheen.style.removeProperty('--mx'); sheen = null; }
     if (!c) return;
-    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    c.style.setProperty('--rx', ((0.5 - y) * 16).toFixed(1) + 'deg');
-    c.style.setProperty('--ry', ((x - 0.5) * 16).toFixed(1) + 'deg');
-    c.style.setProperty('--mx', (100 - x * 100).toFixed(0) + '%');
-    tilted = c;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (100 - (e.clientX - r.left) / r.width * 100).toFixed(0) + '%');
+    sheen = c;
   });
 }
 </script>
