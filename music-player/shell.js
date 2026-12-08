@@ -15,6 +15,17 @@
   let homeSrc = 'all', libSrc = 'all', query = '', album = '', from = '라이브러리', npOpen = false, scrub = false;
   const lists = {};
   const FROM = { quick: '홈', recent: '최근 추가', library: '내 라이브러리', search: '검색 결과', queue: '재생 대기열' };
+  let drawOnce = true;
+
+  /* 화면 테마: 스킨이 S.themes 를 켜면 자동(시스템·뷰어) / 라이트 / 다크를 고를 수 있어요 */
+  const root = document.documentElement;
+  const darkMq = matchMedia('(prefers-color-scheme: dark)');
+  const THEME = { auto: ['auto', '자동', '시스템 설정을 따라요'], light: ['sun', '라이트', '라이트'], dark: ['moon', '다크', '다크'] };
+  let themePref = X.store.get('xeno.theme', 'auto');
+  if (!THEME[themePref]) themePref = 'auto';
+  const themeLabel = () => '화면 테마 바꾸기, 지금은 ' + THEME[themePref][1] + (themePref === 'auto' ? '(시스템 설정)' : '');
+  const themeRow = () => '<button class="theme-b theme-row" data-act="theme" aria-label="' + themeLabel() + '">' + ic(THEME[themePref][0], 22) + '<span>화면 테마</span><em>' + THEME[themePref][1] + '</em></button>';
+  const themeIcon = () => S.themes ? '<button class="ib theme-b" data-act="theme" aria-label="' + themeLabel() + '">' + ic(THEME[themePref][0], 22) + '</button>' : '';
 
   const ctrl = big => '<button class="ib c-sh" data-act="shuffle" aria-label="셔플">' + ic('shuffle', 20) + '</button>' +
     '<button class="ib" data-act="prev" aria-label="이전 곡">' + ic('prev', big ? 28 : 20) + '</button>' +
@@ -30,7 +41,7 @@
     '<nav class="nav">' + tab('home', 'home', '홈') + tab('search', 'search', '검색') + tab('sources', 'signal', '소스') + '</nav>' +
     '<div class="side-lib"><div class="side-h">' + tab('library', 'library', '내 라이브러리') +
     '<button class="ib" data-act="go" data-v="sources" aria-label="소스 추가">' + ic('plus', 20) + '</button></div>' +
-    '<div class="side-scroll" id="sideList"></div></div></aside>' +
+    '<div class="side-scroll" id="sideList"></div></div>' + (S.themes ? '<div class="side-foot">' + themeRow() + '</div>' : '') + '</aside>' +
     '<main class="main pane" id="main"><div id="view"></div></main>' +
     '<aside class="np pane" id="np" aria-label="지금 재생 중">' +
     '<div class="np-h"><button class="ib np-x" data-act="close-np" aria-label="닫기">' + ic('down', 26) + '</button>' +
@@ -90,7 +101,7 @@
     const L = X.filter(homeSrc);
     lists.quick = L; lists.recent = L;
     const al = X.albums(L);
-    return '<header class="hero"><div class="m-brand">' + (S.logo || '') + '</div>' + (S.hero ? S.hero() : '') +
+    return '<header class="hero"><div class="m-brand">' + (S.logo || '') + themeIcon() + '</div>' + (S.hero ? S.hero() : '') +
       '<h1>' + X.greet() + '</h1>' + chips('homesrc', homeSrc) + '</header>' +
       (L.length ? '<section class="sec first"><div class="quick">' + L.slice(0, 6).map(t => quick(t, 'quick')).join('') + '</div></section>' +
         '<section class="sec"><div class="sec-h"><h2>행성 믹스</h2><div class="shelf-nav"><button class="ib" data-act="shelf" data-v="-1" aria-label="이전">' + ic('left', 20) + '</button><button class="ib" data-act="shelf" data-v="1" aria-label="다음">' + ic('right', 20) + '</button></div></div>' +
@@ -221,6 +232,7 @@
     $('#npFrom').textContent = from;
     $('#npSrc').innerHTML = ic(X.SRC[t.src].icon, 18) + '<span><b>' + X.SRC[t.src].name + '</b> · ' + esc(t.where) + '</span><em>' + esc(t.fmt) + '</em>';
     $('#stageO').innerHTML = S.stage ? S.stage(t) : art(t, 'l');
+    drawOnce = true;
     document.documentElement.style.setProperty('--np-h', t.hue);
     upNext(); mark();
   }
@@ -231,6 +243,7 @@
   function setRange(r, f) { r.value = Math.round(f * 1000); r.style.setProperty('--p', (f * 100).toFixed(2) + '%'); }
   function openNp(o) {
     npOpen = !!o && !wide.matches;
+    drawOnce = true;
     $('#np').classList.toggle('open', npOpen);
     document.documentElement.classList.toggle('np-open', npOpen);
   }
@@ -263,6 +276,7 @@
       case 'pick': X.pick(v === 'folder'); break;
       case 'cloud': X.toggleCloud(v); break;
       case 'nas': X.toggleNas(v); break;
+      case 'theme': cycleTheme(); break;
       case 'shelf': { const s = $('#shelf'); if (s) s.scrollBy({ left: (+v) * s.clientWidth * 0.8, behavior: reduce.matches ? 'auto' : 'smooth' }); break; }
     }
   });
@@ -318,7 +332,7 @@
   const stageRO = new ResizeObserver(size); stageRO.observe(stage);
   window.addEventListener('resize', size);
   if (!S.bg) bg.style.display = 'none';
-  let lastSec = -1, drawOnce = true;
+  let lastSec = -1;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
@@ -333,6 +347,35 @@
     if (S.bg && !still) S.bg.draw(bgg, BW, BH, reduce.matches ? 0 : now / 1000, e);
     if (S.frame) S.frame(now / 1000, e);
     drawOnce = false;
+  }
+
+  /* ---------- 화면 테마 적용 ---------- */
+  const baseMode = () => { const v = root.dataset.theme; return v === 'dark' || v === 'light' ? v : darkMq.matches ? 'dark' : 'light'; };
+  function applyMode() {
+    const mode = themePref === 'auto' ? baseMode() : themePref;
+    if (root.dataset.mode !== mode) root.dataset.mode = mode;
+    const meta = $('meta[name=theme-color]');
+    if (meta && S.themeColor) meta.content = S.themeColor[mode];
+    $$('.theme-b').forEach(b => {
+      b.setAttribute('aria-label', themeLabel());
+      const svg = b.querySelector('svg'); if (svg) svg.outerHTML = ic(THEME[themePref][0], 22);
+      const em = b.querySelector('em'); if (em) em.textContent = THEME[themePref][1];
+    });
+    if (S.onMode) S.onMode(mode);
+    drawOnce = true;
+  }
+  function cycleTheme() {
+    const b = baseMode(), seq = ['auto', b === 'dark' ? 'light' : 'dark', b];
+    themePref = seq[(seq.indexOf(themePref) + 1) % seq.length];
+    X.store.set('xeno.theme', themePref);
+    applyMode();
+    X.toast('화면 테마 · ' + THEME[themePref][2]);
+  }
+  if (S.themes) {
+    const themeMO = new MutationObserver(applyMode);
+    themeMO.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    darkMq.addEventListener('change', applyMode);
+    applyMode();
   }
 
   size(); render();
