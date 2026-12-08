@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eclipse 플레이어</title>
+<meta name="claude:search" content="스포티파이식 구조의 음악 플레이어 UI 시안으로, 깊은 우주에서 외계 신호를 수신하는 관측 장비 같은 개기일식 테마입니다. 폰의 음악 파일, NAS·클라우드 스트림 주소를 재생하고, 지금 재생 화면에서는 검은 달 둘레로 태양 코로나가 소리에 맞춰 뿜어져 나오며 외계 문자 고리가 돕니다. 별빛 배경, 조준경 모서리, 붉은 주황 불꽃색을 씁니다.">
+<meta name="theme-color" content="#030304">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;700;800&family=Black+Han+Sans&family=Chakra+Petch:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="shell.css">
+<style>
+/* VOICE  장엄하고 날카롭게: 외계 신호를 잡는 심우주 관측소
+   IDEA   개기일식. 모든 앨범은 검은 달이고, 소리는 그 뒤에서 터져 나오는 코로나
+   PICTURE 지금 재생: 검은 원반, 스펙트럼으로 뻗는 코로나 광선, 다이아몬드 링 섬광, 천천히 도는 외계 문자 고리와 눈금
+   COLOUR 진공 #030304 바탕, 따뜻한 백색 #f3eee6 글자, 태양 주황 #ff5a1f 주색, 금빛 #ffc061 보조, 진홍 #ff3d6e 강조
+   TYPE   Tektur + Black Han Sans 제목, Chakra Petch + Noto Sans KR 본문
+   LAYOUT 데스크톱: 조준경 모서리 패널의 사이드바 | 메인 | 일식 관측 패널, 아래 재생 바. 폰: 메인, 미니 플레이어, 탭, 전체 화면 시트 */
+:root{color-scheme:dark;--bg:#030304;--ink:#f3eee6;--dim:#958d85;--panel:rgba(9,8,8,.86);--line:rgba(255,120,60,.15);--line2:rgba(255,140,80,.36);--hover:rgba(255,110,50,.09);--tile:rgba(255,235,220,.045);--field:#0c0a09;--acc:#ff5a1f;--acc-ink:#1a0600;--like:#ffc061;--ok:#ffc061;--warn:#ff9d3d;--c-phone:#ffc061;--c-cloud:#ff8a4c;--c-nas:#ff3d6e;--trk:rgba(255,235,220,.14);--trk-fill:#ff5a1f;--sheet:radial-gradient(90% 50% at 50% 30%,#2a0c03 0,#030304 70%);--toast-bg:#ff5a1f;--toast-ink:#1a0600;--r:6px;--r-s:4px;--f-d:Tektur,"Black Han Sans",system-ui,sans-serif;--f-t:"Chakra Petch","Noto Sans KR",system-ui,sans-serif}
+body{background:radial-gradient(55% 45% at 100% 105%,rgba(255,70,20,.2),transparent 70%),radial-gradient(40% 35% at 0% 0%,rgba(255,170,80,.07),transparent 70%),var(--bg)}
+h1,h2,h3{font-weight:700;font-synthesis:none;letter-spacing:0}
+.hero h1{text-shadow:0 0 30px rgba(255,90,31,.45)}
+.side,.np,.bar,.main{background:linear-gradient(var(--acc),var(--acc)) top left/16px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) top left/1.5px 16px no-repeat,linear-gradient(var(--acc),var(--acc)) bottom right/16px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) bottom right/1.5px 16px no-repeat,var(--panel)}
+.app>.np{background:linear-gradient(var(--acc),var(--acc)) top left/16px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) top left/1.5px 16px no-repeat,linear-gradient(var(--acc),var(--acc)) bottom right/16px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) bottom right/1.5px 16px no-repeat,radial-gradient(90% 45% at 50% 28%,rgba(255,80,20,.18),transparent 70%),var(--panel)}
+@media (max-width:1099px){.app>.np{background:var(--sheet)}}
+@media (max-width:759px){.main{background:transparent}.bar{background:rgba(16,12,10,.95);border-color:var(--line2)}}
+.chip{border-radius:4px;background:transparent;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip.on{box-shadow:0 0 20px rgba(255,90,31,.45)}
+.trk.on .tt b,.qt.on b{color:#ff7a3d}
+.np-gl{color:#ffc061}
+.np-src em{color:#ffc061}
+
+/* 로고 */
+.logo{display:flex;align-items:center;gap:12px}
+.logo b{display:block;font-family:Tektur,sans-serif;font-weight:800;font-size:20px;letter-spacing:.16em}
+.logo .glyphs{color:var(--acc);margin-top:3px}
+
+/* 앨범 아트: 일식 원반 */
+.art{position:relative;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#000 0 45%,hsl(var(--h2) 100% 78%) 46.5%,hsl(var(--h) 100% 58% / .75) 50%,hsl(var(--h) 100% 48% / .25) 58%,transparent 70%),repeating-conic-gradient(from var(--rot),hsl(var(--h) 100% 62% / .5) 0 1.5deg,transparent 1.5deg var(--sp));
+  -webkit-mask:radial-gradient(circle,#000 54%,transparent 70%);mask:radial-gradient(circle,#000 54%,transparent 70%)}
+.art i{position:absolute;width:12%;height:12%;left:44%;top:44%;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,hsl(var(--h2) 100% 75% / .8) 40%,transparent 70%);transform:rotate(var(--bead)) translateY(-380%)}
+.art svg{position:absolute;inset:30%;width:40%;height:40%;color:hsl(var(--h) 90% 45% / .55)}
+.qt>.art,.srow-s>.art{border-radius:50%}
+.card-art{background:radial-gradient(circle,rgba(255,255,255,.03) 0 60%,transparent 61%)}
+
+/* 지금 재생: 일식 */
+.ecl{position:absolute;inset:0;display:grid;place-items:center}
+.orbit{position:absolute;width:84%;height:84%;color:rgba(255,192,97,.55);animation:turn 80s linear infinite paused}
+.orbit.rev{width:96%;height:96%;color:rgba(255,90,31,.4);animation-duration:120s;animation-direction:reverse}
+.is-playing .orbit{animation-play-state:running}
+@keyframes turn{to{transform:rotate(360deg)}}
+.hud{position:absolute;font:500 13px/1.35 "Chakra Petch","Noto Sans KR",sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+.hud b{color:var(--ink);font-weight:600}
+.hud-tl{left:2px;top:0}
+.hud-tr{right:2px;top:0;text-align:right}
+.hud-br{right:2px;bottom:0;text-align:right}
+.hud-bl{left:2px;bottom:0}
+.lock::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}
+.is-playing .lock::before{background:#ff5a1f;box-shadow:0 0 10px #ff5a1f;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+
+/* 버튼 */
+.pp{border-radius:50%}
+.np-ctrl .pp{background:#000;color:#ffc061;box-shadow:0 0 0 2px #ff5a1f,0 0 34px rgba(255,90,31,.75),inset 0 0 20px rgba(255,90,31,.55)}
+.pp.big,.fab,.qp,.btn.pri{box-shadow:0 0 24px rgba(255,90,31,.55)}
+.btn{border-radius:4px}
+.sw{border-radius:4px}
+.sw i{border-radius:2px}
+.tabs{background:linear-gradient(transparent,rgba(3,3,4,.95) 30%)}
+.ib.on{color:#ffc061}
+
+/* 소스 카드와 타일 */
+.srcc{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.srcc:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.srcc::after{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#000 0 40%,color-mix(in srgb,var(--src) 70%,transparent) 43%,transparent 66%);opacity:.65}
+.srcc .stat{z-index:1}
+.srcc-i{display:block;color:var(--src)}
+.srcc-phone{--src:var(--c-phone)}
+.srcc-cloud{--src:var(--c-cloud)}
+.srcc-nas{--src:var(--c-nas)}
+.sic{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);border-radius:50%}
+.sic-phone{color:var(--c-phone)}
+.sic-cloud{color:var(--c-cloud)}
+.sic-nas{color:var(--c-nas)}
+.sic-liked{color:#1a0600;background:radial-gradient(circle,#ffc061,#ff5a1f);box-shadow:0 0 16px rgba(255,90,31,.6)}
+.tile{color:var(--ink);background:radial-gradient(circle at 100% 100%,#000 0 22%,hsl(calc(var(--h) / 8) 100% 60% / .85) 24%,hsl(calc(var(--h) / 8) 100% 45% / .25) 40%,transparent 62%),#100c0a;box-shadow:inset 0 0 0 1px var(--line)}
+.tile:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.tile>.art{width:40%;right:4%;bottom:4%;transform:none}
+.tile-i{color:hsl(calc(var(--h) / 8) 100% 62%);right:8px;bottom:6px;transform:none}
+.alb{background:linear-gradient(hsl(calc(var(--h) / 8) 100% 35% / .4),transparent)}
+.alb-t small{color:#ffc061}
+.clogo{border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--acc)}
+.form{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.drop{border-radius:4px}
+</style>
+</head>
+<body>
+<script src="engine.js"></script>
+<script>
+{
+  const X = window.XENO;
+  let logoN = 0, stars = [];
+  const mark = id => '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="' + id + '"><stop offset=".5" stop-color="#ffc061"/><stop offset=".62" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs>' +
+    '<circle cx="20" cy="20" r="19" fill="url(#' + id + ')"/><circle cx="20" cy="20" r="10.5" fill="#000"/><circle cx="27.5" cy="12.5" r="2.2" fill="#fff"/></svg>';
+  const warm = h => (h % 70 + 345) % 360;
+  function ring(t, R, n, size) {
+    const ch = Array.from(t.title + t.artist).filter(c => c.trim());
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const c = ch[i % ch.length];
+      s += '<g transform="rotate(' + (i * 360 / n).toFixed(2) + ' 100 100) translate(' + (100 - size / 2) + ' ' + (100 - R - size / 2) + ') scale(' + (size / 18) + ')"><path d="' + X.glyphPath(c.codePointAt(0)) + '"/></g>';
+    }
+    let ticks = '';
+    for (let i = 0; i < 120; i++) { const L = i % 10 ? 2.5 : 6; ticks += '<line x1="100" y1="' + (100 - R + size) + '" x2="100" y2="' + (100 - R + size + L) + '" transform="rotate(' + i * 3 + ' 100 100)"/>'; }
+    return '<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><g>' + s + '</g><g stroke-width=".6">' + ticks + '</g></svg>';
+  }
+  window.SKIN = {
+    get logo() { return '<div class="logo">' + mark('ecL' + (++logoN)) + '<span><b>ECLIPSE</b>' + X.glyphs('ECLIPSE', 11) + '</span></div>'; },
+    art(t, k) {
+      const r = X.rng(t.seed), h = warm(t.hue);
+      const st = '--h:' + h + ';--h2:' + ((h + 28) % 360) + ';--rot:' + Math.round(r() * 360) + 'deg;--sp:' + (5 + Math.round(r() * 7)) + 'deg;--bead:' + Math.round(r() * 360) + 'deg';
+      return '<div class="art art-' + k + '" style="' + st + '"><i></i>' + (k === 'xs' ? '' : X.glyphs(t.title, 18, 1)) + '</div>';
+    },
+    stage(t) {
+      const r = X.rng(t.seed + 7);
+      const ra = Math.floor(r() * 24) + 'h ' + String(Math.floor(r() * 60)).padStart(2, '0') + 'm';
+      const dec = (r() < 0.5 ? '−' : '+') + Math.floor(r() * 80) + '° ' + String(Math.floor(r() * 60)).padStart(2, '0') + '′';
+      return '<div class="ecl"><div class="orbit">' + ring(t, 92, 36, 9) + '</div><div class="orbit rev">' + ring(t, 96, 56, 5) + '</div>' +
+        '<div class="hud hud-tl">적경 <b>' + ra + '</b><br>적위 <b>' + dec + '</b></div>' +
+        '<div class="hud hud-tr"><span class="lock">신호 고정</span></div>' +
+        '<div class="hud hud-bl">관측 번호 <b>ECL-' + String(t.seed % 10000).padStart(4, '0') + '</b></div>' +
+        '<div class="hud hud-br">대기열 <b>' + (Math.max(0, X.P.queue.indexOf(t)) + 1) + ' / ' + Math.max(1, X.P.queue.length) + '</b></div></div>';
+    },
+    draw(g, W, H, t, track, e) {
+      const b = X.P.bands(90), cx = W / 2, cy = H / 2, M = Math.min(W, H), R = M * 0.19;
+      const h = track ? warm(track.hue) : 15, h2 = (h + 28) % 360;
+      g.globalCompositeOperation = 'lighter';
+      const glow = g.createRadialGradient(cx, cy, R, cx, cy, R * (2.5 + e.bass));
+      glow.addColorStop(0, 'hsla(' + h2 + ',100%,70%,' + (0.55 + e.bass * 0.4) + ')');
+      glow.addColorStop(0.35, 'hsla(' + h + ',100%,55%,.22)');
+      glow.addColorStop(1, 'hsla(' + h + ',100%,40%,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, W, H);
+      const N = 180, passes = [[0.35, 2.2, 'hsla(' + h2 + ',100%,86%,.9)'], [0.7, 1.5, 'hsla(' + h + ',100%,62%,.55)'], [1, 1, 'hsla(' + ((h + 345) % 360) + ',100%,52%,.32)']];
+      for (const [f, w, c] of passes) {
+        g.beginPath();
+        for (let i = 0; i < N; i++) {
+          const a = i / N * Math.PI * 2 - Math.PI / 2 + t * 0.02, k = i < N / 2 ? i : N - 1 - i;
+          const v = b[Math.floor(k / (N / 2) * 70)], L = (5 + v * M * 0.27) * f * (0.75 + 0.25 * Math.sin(i * 1.7 + t));
+          g.moveTo(cx + Math.cos(a) * R * 1.01, cy + Math.sin(a) * R * 1.01);
+          g.lineTo(cx + Math.cos(a) * (R * 1.01 + L), cy + Math.sin(a) * (R * 1.01 + L));
+        }
+        g.lineWidth = w; g.strokeStyle = c; g.stroke();
+      }
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, R, 0, 6.3); g.fill();
+      g.lineWidth = 1.5; g.strokeStyle = 'hsla(' + h2 + ',100%,88%,.95)'; g.beginPath(); g.arc(cx, cy, R, 0, 6.3); g.stroke();
+      const shine = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, 0, cx, cy, R);
+      shine.addColorStop(0, 'rgba(255,170,110,.07)'); shine.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = shine; g.beginPath(); g.arc(cx, cy, R * 0.98, 0, 6.3); g.fill();
+      g.globalCompositeOperation = 'lighter';
+      const ba = t * 0.25 - 0.8, bx = cx + Math.cos(ba) * R, by = cy + Math.sin(ba) * R, bs = M * (0.05 + e.bass * 0.05);
+      const bead = g.createRadialGradient(bx, by, 0, bx, by, bs * 2.2);
+      bead.addColorStop(0, 'rgba(255,255,255,1)'); bead.addColorStop(0.18, 'rgba(255,240,210,.9)'); bead.addColorStop(1, 'hsla(' + h2 + ',100%,60%,0)');
+      g.fillStyle = bead; g.beginPath(); g.arc(bx, by, bs * 2.2, 0, 6.3); g.fill();
+      g.strokeStyle = 'rgba(255,240,220,.7)'; g.lineWidth = 1; g.beginPath();
+      g.moveTo(bx - bs * 3.2, by); g.lineTo(bx + bs * 3.2, by); g.moveTo(bx, by - bs * 3.2); g.lineTo(bx, by + bs * 3.2); g.stroke();
+      g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = 'rgba(255,140,80,.22)'; g.lineWidth = 1;
+      [1.55, 2.25].forEach(k => { g.beginPath(); g.arc(cx, cy, R * k, 0, 6.3); g.stroke(); });
+    },
+    bg: {
+      init(g, W, H) {
+        const n = Math.round(W * H / 9000);
+        stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() < 0.9 ? 0.5 + Math.random() * 0.7 : 1.4, p: Math.random() * 6.3, w: Math.random() < 0.15 ? '255,170,110' : '255,245,235' }));
+      },
+      draw(g, W, H, t, e) {
+        g.clearRect(0, 0, W, H);
+        for (const s of stars) {
+          const a = 0.35 + 0.45 * Math.abs(Math.sin(t * 0.6 + s.p)) + e.all * 0.3;
+          g.fillStyle = 'rgba(' + s.w + ',' + Math.min(1, a).toFixed(2) + ')';
+          g.fillRect(s.x, s.y + Math.sin(t * 0.05 + s.p) * 2, s.r, s.r);
+        }
+      }
+    }
+  };
+}
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
