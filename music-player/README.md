@@ -11,6 +11,8 @@
 
 `index.html`은 세 시안을 고르는 시작 페이지입니다.
 
+확정 시안은 Prism Ark입니다. 네이티브 앱으로 옮기기 위한 명세는 [`NATIVE_HANDOFF.md`](NATIVE_HANDOFF.md)에, 기준 화면 스크린샷은 `handoff/`에 있습니다.
+
 ## 실행
 
 ```bash
